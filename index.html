@@ -1,0 +1,196 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0;font-size:14px}[hidden]{display:none!important}</style></head><body>
+<title>Upgrade Player</title>
+<meta name="claude:search" content="Game đập thẻ cầu thủ giả lập trên điện thoại: chọn thẻ chính, bỏ thẻ phôi, nâng cấp và xem hiệu ứng thẻ vỡ. Tiền ảo. Card upgrade simulator.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* một cột kiểu app điện thoại: tiêu đề, thẻ chính, bảng phôi, nút đập dính đáy */
+:root{--bg:#0d1017;--panel:#171c27;--line:#2a3142;--fg:#f2f4f8;--mute:#8e97ab;--go:#c6ff3d;--on-go:#101500;--warn:#ffb224;--bad:#ff5a6a;--info:#3ea6ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.app{max-width:460px;margin:auto;padding-block:12px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+button:disabled{cursor:default;opacity:.4}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font:700 26px "Barlow Condensed",sans-serif;margin:0;text-transform:uppercase}
+.mini{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px}
+.top{display:flex;gap:14px;margin:14px 0;align-items:center}
+.stats{flex:1;min-width:0}
+.stats h2{margin:0 0 6px;font:700 22px "Barlow Condensed",sans-serif}
+.row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:var(--mute);font-size:13px}
+.row b{color:var(--fg);font-variant-numeric:tabular-nums}
+.row i{font-style:normal;color:var(--go);margin-left:6px}
+.card{--c1:#3a4152;--c2:#1c2130;position:relative;width:118px;aspect-ratio:5/7;flex:none;border-radius:6px;clip-path:polygon(0 6%,50% 0,100% 6%,100% 90%,50% 100%,0 90%);background:linear-gradient(155deg,var(--c1),var(--c2) 70%);container-type:inline-size;font-family:"Barlow Condensed",sans-serif;text-align:left;color:#fff}
+.card svg{position:absolute;inset:14% 0 auto;width:100%;height:60%}
+.card .o{position:absolute;top:10%;left:9%;font-size:22cqw;font-weight:700;line-height:.9;text-shadow:0 1px 4px #000}
+.card .o small{display:block;font-size:11cqw}
+.card .n{position:absolute;bottom:12%;left:0;right:0;text-align:center;background:#f4f5f7;color:#14171f;font-weight:700;font-size:12cqw;white-space:nowrap;overflow:hidden;padding:2cqw}
+.card .l{position:absolute;left:7%;bottom:28%;font-size:15cqw;font-weight:700;padding:0 5cqw;border-radius:3px;color:#14171f}
+.dead{filter:grayscale(1) brightness(.65)}
+.t1{background:#555e70;color:#fff}.t2{background:#c98a5a}.t3{background:#d5dbe6}.t4{background:#f2c230}.t5{background:linear-gradient(120deg,#8ef,#fff,#f9d,#fe8)}
+.lv{font-size:13px;color:var(--mute);margin-bottom:12px}.lvs{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:6px}.lvs button{border:1px solid var(--line);border-radius:6px;padding:6px 0;font-weight:700;color:var(--fg)}.lvs button[aria-pressed=true]{background:var(--go);color:var(--on-go);border-color:var(--go)}
+.panel{background:var(--panel);border-radius:10px;padding:12px}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:8px 0}
+.seg{position:relative;height:28px;background:#242b3a;font-weight:700;font-size:13px;overflow:hidden}
+.seg s{position:absolute;inset:0 auto 0 0;transition:width .3s}
+.seg span{position:relative;line-height:28px;padding-left:7px;text-shadow:0 0 3px #000}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.slots>button{width:100%;min-width:0;padding:0}.slots .card{width:100%}
+.empty{aspect-ratio:5/7;border:1px dashed var(--line);border-radius:6px;font-size:22px;color:var(--mute)}
+.chance{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:13px;color:var(--mute)}
+.chance b{font:700 28px "Barlow Condensed",sans-serif;color:var(--go)}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
+.go{position:fixed;left:0;right:0;bottom:0;background:var(--go);color:var(--on-go);font-weight:700;font-size:17px;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.go:disabled{opacity:1;background:#333a49;color:var(--mute)}
+dialog{border:0;padding:0;background:var(--panel);color:var(--fg);width:min(460px,100%);max-height:80%;margin:auto auto 0;border-radius:14px 14px 0 0}
+dialog::backdrop{background:#000a}
+.dh input{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+dialog[open]{height:80%}
+.dh{flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);z-index:2}
+.item{display:flex;gap:10px;align-items:center;width:100%;padding:8px 16px;border-bottom:1px solid var(--line);text-align:left}
+.item .card{width:40px}.item .card .n{display:none}
+.item>div:not(.card){flex:1;min-width:0}.item small{display:block;color:var(--mute)}
+.item.sel{background:#26331a}
+.ok{position:sticky;bottom:0;width:100%;background:var(--go);color:var(--on-go);font-weight:700;padding:14px}
+#fx{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse 45% 70% at 50% 35%,#0f5f99,#04070d 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;overflow:hidden}
+#stage{position:relative;width:170px}
+#stage .card{width:170px}
+.charge .card{animation:shake .12s linear infinite,glow 2.6s ease-in forwards}
+@keyframes shake{25%{translate:-3px 1px}75%{translate:3px -1px}}
+@keyframes glow{to{filter:brightness(6) saturate(.2)}}
+.beam{position:absolute;bottom:-20%;width:2px;height:45%;background:linear-gradient(transparent,var(--info),transparent);animation:rise 1s linear infinite}
+@keyframes rise{to{translate:0 -260%}}
+.shard{position:absolute;left:50%;top:50%;width:40px;height:34px;background:#eaf6ff;clip-path:polygon(0 20%,100% 0,55% 100%)}
+.spark{position:absolute;border-radius:50%;pointer-events:none;z-index:3}
+.res{font:700 34px "Barlow Condensed",sans-serif;text-transform:uppercase;text-align:center;margin:0}
+.box{width:min(320px,100%);background:#ffffff14;border-radius:8px;padding:10px 14px}
+#skip{position:absolute;right:20px;bottom:calc(30px + env(safe-area-inset-bottom,0px));color:var(--go);font-weight:700}
+@media (prefers-reduced-motion:reduce){.charge .card,.beam{animation:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;700&display=swap">
+<div class="app">
+<header><h1>Upgrade Player</h1><div><button class="mini" id="snd">Âm thanh: bật</button></div></header>
+<div class="top"><button id="main" aria-label="Đổi thẻ chính"></button><div class="stats" id="stats"></div></div>
+<div class="lv"><span>Chọn cấp thẻ để đập</span><div class="lvs" id="lvs"></div></div>
+<div class="panel">
+ <div class="row"><span>Tăng tỉ lệ nâng cấp</span><span id="used"></span></div>
+ <div class="gauge" id="gauge"></div>
+ <div class="slots" id="slots"></div>
+ <div class="chance"><span>Tỉ lệ thành công</span><b id="pct"></b></div>
+ <p class="note">Phôi có OVR càng cao thì thanh càng đầy nhanh. Thất bại sẽ tụt cấp.</p>
+</div>
+<p class="note" id="log"></p>
+<p class="note">Game giả lập để giải trí. Không đăng nhập, không mất phí, không đổi thưởng. OVR tham khảo từ fcoplayers.com, có chỉnh.</p>
+</div>
+<button class="go" id="go">Nâng cấp</button>
+<dialog id="dlg"></dialog>
+<div id="fx" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const BONUS=[0,1,2,4,6,8,11,15,17,19,21,24,27], RATE=[0,100,81,64,50,26,15,7,5,4,3,2,1], MAX=13;
+/* DROP[cấp đang đập] = % rơi về cấp 1,2,3... khi thất bại */
+const DROP=[0,0,[100],[65,35],[55,45],[35,40,25],[10,32,36,22],[4,10,30,35,21],[2,4,10,28,35,21],[1,2,4,10,28,34,21],[1,1,2,4,10,28,34,20],[1,1,1,2,4,9,28,34,20],[1,1,1,1,2,3,9,28,34,20]];
+function drop(l){let r=Math.random()*100;const t=DROP[l]||[100];for(let i=0;i<t.length;i++)if((r-=t[i])<0)return i+1;return t.length}
+/* tên cầu thủ, OVR thẻ +1; thẻ trên 129 được hạ xuống 127-129 */
+const DATA="G. Best,136;J. Cruyff,136;P. Maldini,136;Ronaldo,136;B. Moore,135;D. Beckham,135;Luís Figo,135;Neymar Jr,135;P. Vieira,135;R. Ferdinand,135;R. van Nistelrooy,135;Roberto Carlos,135;Casemiro,134;F. Lampard,134;S. Gerrard,134;T. Kroos,134;A. Del Piero,133;G. Hagi,133;G. Lineker,133;L. Blanc,133;M. Desailly,133;Fernando Torres,132;I. Wright,132;Marquinhos,132;D. Maradona,127;E. Haaland,126;F. Beckenbauer,126;H. Kane,126;K. Mbappé,126;Lamine Yamal,126;Lev Yashin,126;D. Rice,125;Iniesta,125;O. Dembélé,125;Pedri,125;Pelé,125;Vinícius Jr.,125;Vitinha,125;Y. Diomande,125;B. Saka,124;Ferenc Puskás,124;G. Müller,124;Gabriel,124;J. Bellingham,124;J. Cruyff,124;K. Kvaratskhelia,124;L. Matthäus,124;M. van Basten,124;Nuno Mendes,124;Ronaldo,124;V. van Dijk,124;Z. Zidane,124;B. Charlton,123;Eusébio,123;G. Buffon,123;Jairzinho,123;M. Rogers,123;N. Pépé,123;Ruud Gullit,123;W. Saliba,123;Zico,123;Cristiano Ronaldo,122;D. Dumfries,122;D. Maradona,122;G. Donnarumma,122;G. Müller,122;J. Koundé,122;J. Álvarez,122;L. Messi,122;M. Olise,122;Raphinha,122;Ronaldinho,122;Vinícius Jr.,122;Bernardo Silva,121;Cristiano Ronaldo,121;F. Beckenbauer,121;F. Valverde,121;G. Vialli,121;Iniesta,121;J. Kimmich,121;João Neves,121;K. De Bruyne,121;L. Díaz,121;L. Martínez,121;L. Messi,121;L. Suárez,121;M. Caicedo,121;M. Salah,121;M. van Basten,121;O. Watkins,121;R. Lewandowski,121;Rivaldo,121;Rodri,121;Ronaldo,121;S. Eto'o,121;S. Guirassy,121;S. McTominay,121;T. Henry,121;T. Müller,121;V. Gyökeres,121;V. van Dijk,121;Xavi,121;Z. Zidane,121;A. Sánchez,120;B. Mbeumo,120;C. Palmer,120;Cristiano Ronaldo,120;D. Maradona,120;E. Haaland,120;F. Beckenbauer,120;F. Lampard,120;G. Müller,120;Grimaldo,120;H. Kane,120;I. Rush,120;J. Bellingham,120;J. Sancho,120;L. Matthäus,120;L. Suárez,120;Lamine Yamal,120;Marcos Llorente,120;R. Sterling,120;R. van Nistelrooy,120;Rivaldo,120;Roberto Carlos,120;Ronaldo,120;S. Gerrard,120;Sergio Busquets,120;T. Henry,120;W. Anton,120;Xabi Alonso,120;Xavi,120;A. Griezmann,119;A. Semenyo,119;A. Shevchenko,119;D. Bergkamp,119;D. Maradona,119;E. Eze,119;F. Rijkaard,119;G. Donnarumma,119;J. Bowen,119;J. Cruyff,119;J. Garner,119;J. Tarkowski,119;J. van Hecke,119;K. Mbappé,119;L. Blanc,119;L. Díaz,119;L. Matthäus,119;L. Messi,119;L. Suárez,119;Luís Figo,119;M. Guéhi,119;M. Lacroix,119;M. Mittelstädt,119;M. Senesi,119;Matheus Nunes,119;Ronaldo,119;W. Orbán,119;B. Cha,118;B. Charlton,118;Bruno Fernandes,118;Bruno Guimarães,118;Butragueño,118;Cesc Fàbregas,118;D. Beckham,118;D. Lukébakio,118;D. Muñoz,118;E. Cantona,118;E. Hazard,118;F. Beckenbauer,118;Fernando Torres,118;G. Best,118;G. Müller,118;G. Vialli,118;H. Larsson,118;H. Son,118;J. Bellingham,118;J. Gvardiol,118;J. Murphy,118;J. Zanetti,118;M. Gibbs-White,118;M. Owen,118;M. van Basten,118;Maicon,118;O. Watkins,118;Park Ji Sung,118;R. Baggio,118;Raúl,118;Willian,118;Y. Wissa,118;A. Elanga,117;A. Stiller,117;B. Saka,117;Butragueño,117;C. Palmer,117;Cesc Fàbregas,117;D. Forlán,117;E. Anderson,117;E. Cambiasso,117;E. Haaland,117;F. Ribéry,117;F. Wirtz,117;Jairzinho,117;K. Dalglish,117;Koke,117;M. Hamšík,117;N. Kanté,117;P. Aubameyang,117;R. Lukaku,117;R. Pirès,117;Rafael Leão,117;Raúl,117;S. Tonali,117;Zé Roberto,117;B. Matuidi,116;B. Saka,116;E. Anderson,116;G. Best,116;Gilberto Silva,116;Guti,116;J. Sancho,116;J. Stam,116;M. Carrick,116;T. Rosický,116;A. Barzagli,115;J. Koller,115;M. Mandžukić,115;Pelé,115;Ferenc Puskás,114;G. Müller,114;Gervinho,114;J. Cruyff,114;L. Matthäus,114;M. Fellaini,114;M. van Basten,114;Pelé,114;Ronaldo,114;T. Howard,114;Z. Zidane,114;Eusébio,113;F. Baresi,113;G. Best,113;G. Buffon,113;Garrincha,113;Jairzinho,113;L. Matthäus,113;P. Maldini,113;R. Gullit,113;Ronaldinho,113;S. Doumbia,113;Xavi,113;Zico,113;A. Del Piero,112;A. Pirlo,112;Casillas,112;Fernando Hierro,112;K. Benzema,112;L. Modrić,112;M. Neuer,112;R. Völler,112;Sergio Busquets,112;T. Kroos,112;T. Müller,112;F. Baresi,111".split(";").map(r=>{const[name,o]=r.split(",");return{name,base:o>129?127+Math.round((o-130)/3):+o}});
+const COL=[["#c02a78","#2a1157"],["#d58a1f","#4a1d08"],["#1f8f7a","#06302f"],["#3563d6","#0d1745"],["#b33232","#2b0808"],["#8d7a4b","#2a2413"]];
+const rnd=n=>Math.random()*n|0;
+/* thẻ không gắn sẵn cấp: cấp do người chơi chọn */
+const mk=(i,lv)=>{const d=DATA[i];return{...d,i,lv,c:d.base%6,num:1+i%30}};
+const is13=p=>ovr(p)>=130&&ovr(p)<140;
+const fresh=()=>{const hot=DATA.map((d,i)=>i).filter(i=>DATA[i].base===120);return{m:mk(hot[rnd(hot.length)],1),plv:7,log:[]}};
+let S;try{S=JSON.parse(localStorage.getItem("lodap9"))}catch(e){}
+if(!S||!S.m)S=fresh();
+let mats=[],sound=true,busy=false;
+const save=()=>{try{localStorage.setItem("lodap9",JSON.stringify(S))}catch(e){}};
+function ovr(p){return p.base+BONUS[p.lv-1]}
+const price=p=>(0.04*Math.pow(1.17,ovr(p)-100)*(1+p.lv/6)).toFixed(2)+"M";
+const tier=l=>l>=11?5:l>=8?4:l>=5?3:l>=2?2:1;
+const main=()=>S.m;
+function card(p,cls="",noLv){const[a,b]=COL[p.c];return `<div class="card ${cls}" style="--c1:${a};--c2:${b}">
+<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="58" cy="34" r="17" fill="#ffffffd0"/><path d="M26 100q2-42 32-42t32 42z" fill="#ffffffd0"/><text x="58" y="88" text-anchor="middle" font-size="24" font-weight="700" fill="${a}">${p.num}</text></svg>
+<span class="o">${ovr(p)}</span>${noLv?"":`<span class="l t${tier(p.lv)}">${p.lv}</span>`}<span class="n">${p.name}</span></div>`}
+function points(){const m=main();return Math.min(5,mats.reduce((s,x)=>s+Math.max(.15,Math.min(5,1.7*Math.pow(1.18,ovr(x)-ovr(m)))),0))}
+const chance=()=>main().lv>=MAX?0:RATE[main().lv]*points()/5;
+const row=(k,v,d)=>`<div class="row"><span>${k}</span><b>${v}${d?`<i>${d}</i>`:""}</b></div>`;
+function render(){
+ const m=main(),top=m.lv>=MAX,n=top?m:{...m,lv:m.lv+1};
+ $("main").innerHTML=card(m);
+ $("lvs").innerHTML=chips(m.lv);
+ $("stats").innerHTML=`<h2>${m.name}</h2>`+row("Cấp thẻ",n.lv,top?"tối đa":"+1")+row("OVR",ovr(n),top?"":"+"+(ovr(n)-ovr(m)))+row("Giá",price(n))+`<div class="row">Bấm vào thẻ để đổi thẻ chính</div>`;
+ const g=points(),col=g>=4?"var(--go)":g>0?"var(--info)":"";
+ $("gauge").innerHTML=[0,1,2,3,4].map(i=>`<div class="seg"><s style="width:${Math.max(0,Math.min(1,g-i))*100}%;background:${col}"></s><span>${i+1}</span></div>`).join("");
+ $("slots").innerHTML=[0,1,2,3,4].map(i=>mats[i]?`<button data-i="${i}" aria-label="Bỏ phôi">${card(mats[i])}</button>`:`<button class="empty" data-i="${i}" aria-label="Thêm phôi">+</button>`).join("");
+ $("used").textContent=mats.length+"/5 phôi";
+ $("pct").textContent=+chance().toFixed(1)+"%";
+ $("go").disabled=!mats.length||top;
+ $("go").textContent=top?"Thẻ đã đạt cấp tối đa":mats.length?"Nâng cấp":"Thêm phôi để nâng cấp";
+ $("log").textContent=S.log.length?"Gần đây: "+S.log.join(" · "):"";
+ save();
+}
+const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase();
+const chips=cur=>Array.from({length:12},(_,i)=>`<button data-lv="${i+1}" aria-pressed="${cur===i+1}">+${i+1}</button>`).join("");
+function picker(isMain){
+ const d=$("dlg");
+ d.innerHTML=`<div class="dh"><b id="pt"></b><button class="mini" data-x>Đóng</button><input id="q" type="search" placeholder="Tìm tên cầu thủ hoặc OVR" aria-label="Tìm cầu thủ" autocomplete="off">${isMain?"":`<div class="lvs" id="plvs" aria-label="Cấp thẻ phôi"></div>`}</div><div id="list"></div>`+(isMain?"":`<button class="ok" data-x>Xác nhận</button>`);
+ const draw=()=>{const lv=isMain?S.m.lv:S.plv,words=plain($("q").value).split(/\s+/).filter(Boolean);
+  const list=DATA.map((x,i)=>mk(i,lv)).filter(p=>{const t=plain(`${p.name} ${ovr(p)}`);return words.every(w=>t.includes(w))}).sort((a,b)=>is13(b)-is13(a)||ovr(b)-ovr(a));
+  $("pt").textContent=isMain?"Chọn thẻ chính":"Chọn phôi +"+lv+" ("+mats.length+"/5)";
+  if(!isMain)$("plvs").innerHTML=chips(lv);
+  $("list").innerHTML=list.map(p=>{const k=mats.filter(x=>x.i===p.i&&x.lv===p.lv).length;return `<button class="item ${(isMain?p.i===S.m.i:k)?"sel":""}" data-i="${p.i}">${card(p,"",true)}<div><b>${p.name}</b><small>OVR ${ovr(p)}${!isMain&&k?" · đã chọn "+k:""}</small></div><span>${price(p)}</span></button>`}).join("")||`<p class="note">Không có thẻ nào khớp.</p>`};
+ d.onclick=e=>{const b=e.target.closest("button");if(!b){if(e.target===d)d.close(),render();return}
+  if("x" in b.dataset){d.close();render();return}
+  if(b.dataset.lv){S.plv=+b.dataset.lv;draw();save();return}
+  const i=+b.dataset.i;
+  if(isMain){S.m=mk(i,S.m.lv);mats=[];d.close();render();return}
+  if(mats.length<5)mats.push(mk(i,S.plv));const y=d.scrollTop;draw();d.scrollTop=y;render()};
+ d.oncancel=()=>setTimeout(render);
+ $("q").oninput=draw;
+ draw();d.showModal();d.scrollTop=0;
+}
+let ac;
+function tone(f,t,dur,type="sine",to){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+dur);g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+dur)}catch(e){}}
+/* pháo hoa nhẹ tím hồng ở hai góc trên, không lan vào thẻ */
+function fireworks(box){
+ const W=box.clientWidth,H=box.clientHeight,HUE=["#c78bff","#ff8fc7","#e2a6ff","#ff6fb5"];
+ const x0=W*.12,R=Math.max(26,Math.min(70,(W/2-92-x0)*.9));
+ for(let k=0;k<8;k++)setTimeout(()=>{
+  if(!box.contains($("close")))return;
+  const x=k%2?W-x0:x0,y=H*(.07+Math.random()*.2),c=HUE[rnd(HUE.length)];
+  tone(500+rnd(200),0,.18,"sine",200);
+  for(let i=0;i<22;i++){const a=i/22*6.283,r=R*(i%2?1:.6),dx=Math.cos(a)*r,dy=Math.sin(a)*r,d=document.createElement("i");
+   d.className="spark";d.style.cssText=`left:${x}px;top:${y}px;width:4px;height:4px;background:${c};box-shadow:0 0 6px ${c}`;box.append(d);
+   d.animate([{transform:"translate(0,0)",opacity:.9},{transform:`translate(${dx}px,${dy}px)`,opacity:.8,offset:.55},{transform:`translate(${dx}px,${dy+28}px) scale(.3)`,opacity:0}],{duration:1200,easing:"cubic-bezier(.15,.7,.4,1)",fill:"forwards"}).onfinish=()=>d.remove()}
+ },k*260);
+}
+function smash(){
+ if(busy||!mats.length)return;busy=true;
+ const m=main(),before={...m},win=Math.random()*100<chance();
+ if(win)m.lv++;else m.lv=drop(m.lv);
+ mats=[];
+ S.log.unshift(`${before.lv}→${m.lv} ${win?"thành công":"thất bại"}`);S.log.length=Math.min(S.log.length,5);
+ render();
+ const fx=$("fx");fx.hidden=false;
+ fx.innerHTML=Array.from({length:9},(_,i)=>`<i class="beam" style="left:${8+i*10}%;animation-delay:${-Math.random()}s"></i>`).join("")+`<div id="stage" class="charge">${card(before)}</div><button id="skip">Bỏ qua</button>`;
+ tone(110,0,2.6,"sawtooth",880);[0,.7,1.3,1.8,2.2,2.5].forEach(t=>tone(70,t,.2));
+ let done=false;const reveal=()=>{if(done)return;done=true;clearTimeout(timer);
+  fx.innerHTML=`<div id="stage">${card(m,win?"":"dead")}</div>
+  <p class="res" style="color:var(--${win?"go":"bad"})">Nâng cấp ${win?"thành công!":"thất bại!"}</p>
+  <div class="box">${row("Cầu thủ",m.name)}${row("Cấp thẻ",before.lv+" → "+m.lv)}${row("OVR",ovr(before)+" → "+ovr(m))}${row("Giá",price(m))}</div>
+  <button class="mini" id="close">Tiếp tục</button>`;
+  const st=$("stage");
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches){if(win)fireworks(fx);else for(let i=0;i<22;i++){const s=document.createElement("i");s.className="shard";st.append(s);const a=Math.random()*6.3,r=90+rnd(170);
+   s.animate([{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) rotate(${rnd(720)-360}deg) scale(.4)`,opacity:0}],{duration:900+rnd(500),easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"})}}
+  if(!win)tone(1800,0,.25,"square",200);
+  if(win)[523,659,784,1047].forEach((f,i)=>tone(f,.2+i*.12,.5,"triangle"));else tone(300,.2,.9,"sawtooth",60);
+  $("close").onclick=()=>{fx.hidden=true;busy=false};$("close").focus()};
+ const timer=setTimeout(reveal,2700);$("skip").onclick=reveal;
+}
+$("go").onclick=smash;
+$("lvs").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;main().lv=+b.dataset.lv;mats=[];render()};
+$("main").onclick=()=>picker(true);
+$("slots").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;if(mats[i]){mats.splice(i,1);render()}else picker(false)};
+$("snd").onclick=()=>{sound=!sound;$("snd").textContent="Âm thanh: "+(sound?"bật":"tắt")};
+render();
+</script>
+</body></html>
